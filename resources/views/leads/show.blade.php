@@ -268,9 +268,10 @@
                     <x-slot:actions><a href="{{ route('leads.documents.zip', $lead) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-file-earmark-zip"></i> Download all ZIP</a></x-slot:actions>
                     <x-slot:actions>
                         @can('create', App\Models\Document::class)
-                            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#upload-document-modal">
-                                <i class="bi bi-cloud-arrow-up"></i> Upload document
-                            </button>
+                            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#upload-document-modal"><i class="bi bi-cloud-arrow-up"></i> Upload document</button>
+                            @if ($propertyPhotoType = App\Models\DocumentType::query()->where('code', 'property_photos')->first())
+                                <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#upload-property-photos-modal"><i class="bi bi-images"></i> Property photos</button>
+                            @endif
                         @endcan
                     </x-slot:actions>
 
@@ -428,6 +429,13 @@
                 </div>
             </div>
         </x-modal>
+        @if ($propertyPhotoType)
+            <x-modal id="upload-property-photos-modal" title="Upload property photos" :action="route('documents.store')" submit-label="Upload photos" size="lg">
+                <input type="hidden" name="documentable_type" value="lead"><input type="hidden" name="documentable_id" value="{{ $lead->id }}"><input type="hidden" name="document_type_id" value="{{ $propertyPhotoType->id }}">
+                <input type="file" class="form-control" name="files[]" accept="image/jpeg,image/png" multiple required>
+                <div class="form-text">Select multiple JPG or PNG property photos. Maximum 5 MB per image.</div>
+            </x-modal>
+        @endif
     @endcan
 @endsection
 

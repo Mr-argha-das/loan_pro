@@ -39,6 +39,7 @@ class InsuranceApplicationController extends Controller
             'premium_amount' => ['required', 'numeric', 'min:100'],
             'premium_frequency' => ['required', Rule::in(['monthly', 'quarterly', 'half_yearly', 'yearly', 'single'])],
             'policy_term_years' => ['required', 'integer', 'between:1,50'],
+            'renewal_date' => ['nullable', 'date'],
             'nominee_name' => ['nullable', 'string', 'max:160'],
             'nominee_relation' => ['nullable', 'string', 'max:60'],
             'nominee_dob' => ['nullable', 'date'],
@@ -77,6 +78,18 @@ class InsuranceApplicationController extends Controller
         ]);
     }
 
+    public function renewals(Request $request)
+    {
+        $days = max(1, min(365, $request->integer('days', 10)));
+        $renewals = InsuranceApplication::query()
+            ->with(['customer', 'insurer', 'plan'])
+            ->whereNotNull('renewal_date')
+            ->whereBetween('renewal_date', [today(), today()->addDays($days)])
+            ->orderBy('renewal_date')
+            ->paginate(25)->withQueryString();
+        return view('applications.insurance.renewals', compact('renewals', 'days'));
+    }
+
     public function update(Request $request, InsuranceApplication $insurance): RedirectResponse
     {
         $this->authorize('update', $insurance);
@@ -87,6 +100,7 @@ class InsuranceApplicationController extends Controller
             'premium_amount' => ['nullable', 'numeric', 'min:0'],
             'premium_frequency' => ['nullable', Rule::in(['monthly', 'quarterly', 'half_yearly', 'yearly', 'single'])],
             'policy_term_years' => ['nullable', 'integer', 'between:1,50'],
+            'renewal_date' => ['nullable', 'date'],
             'policy_start_date' => ['nullable', 'date'],
             'policy_end_date' => ['nullable', 'date', 'after_or_equal:policy_start_date'],
             'nominee_name' => ['nullable', 'string', 'max:160'],

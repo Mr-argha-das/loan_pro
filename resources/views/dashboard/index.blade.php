@@ -49,6 +49,24 @@
         </div>
     </div>
 
+    <section class="lp-card mb-4" aria-labelledby="emi-title">
+        <div class="lp-card__header"><div><h2 id="emi-title" class="lp-card__title">EMI Calculator</h2><div class="text-muted small">Estimate your monthly repayment and total payable amount.</div></div><i class="bi bi-calculator text-primary fs-4"></i></div>
+        <div class="lp-card__body"><div class="row g-3 align-items-end">
+            <div class="col-md-4"><label class="form-label" for="emi-amount">Loan amount</label><input id="emi-amount" class="form-control" type="number" min="0" step="1000" value="500000"></div>
+            <div class="col-md-3"><label class="form-label" for="emi-rate">Interest rate (% yearly)</label><input id="emi-rate" class="form-control" type="number" min="0" step="0.01" value="12"></div>
+            <div class="col-md-3"><label class="form-label" for="emi-tenure">Duration (months)</label><input id="emi-tenure" class="form-control" type="number" min="1" step="1" value="60"></div>
+            <div class="col-md-2"><div class="text-muted small">Monthly EMI</div><div id="emi-result" class="fs-4 fw-bold text-primary">—</div></div>
+            <div class="col-12"><div class="d-flex justify-content-between border-top pt-3"><span class="text-muted">Total payable</span><strong id="emi-total">—</strong></div></div>
+        </div></div>
+    </section>
+
+    <section class="lp-card mb-4" aria-labelledby="renewals-title">
+        <div class="lp-card__header"><div><h2 id="renewals-title" class="lp-card__title">Upcoming Insurance Renewals</h2><div class="text-muted small">Policies renewing in the next 10 days.</div></div><a href="{{ route('insurance.renewals') }}" class="btn btn-sm btn-light">View all <i class="bi bi-arrow-right"></i></a></div>
+        <div class="lp-card__body"><div class="table-responsive"><table class="lp-table"><thead><tr><th>Customer</th><th>Policy / Plan</th><th>Insurer</th><th>Renewal date</th><th>Contact</th></tr></thead><tbody>
+        @forelse ($insuranceRenewals as $renewal)<tr><td class="fw-semibold">{{ $renewal->customer?->name ?? '—' }}</td><td>{{ $renewal->policy_number ?? $renewal->application_code }}<div class="text-muted small">{{ $renewal->plan?->name ?? 'Insurance policy' }}</div></td><td>{{ $renewal->insurer?->name ?? '—' }}</td><td><span class="lp-badge bg-warning-subtle text-warning bg-opacity-10">{{ $renewal->renewal_date?->format('d M Y') }}</span></td><td><a href="tel:{{ $renewal->customer?->mobile }}">{{ $renewal->customer?->mobile ?? '—' }}</a><div class="small text-muted">{{ $renewal->customer?->email }}</div></td></tr>@empty<tr><td colspan="5"><x-empty-state icon="bi-shield-check" title="No renewals due soon" message="Policies renewing in the next 10 days will appear here." /></td></tr>@endforelse
+        </tbody></table></div></div>
+    </section>
+
     <div class="row g-3 mb-4">
         <div class="col-lg-5">
             <x-card title="Lead Conversion Funnel" icon="bi-funnel" subtitle="From capture to disbursal">
@@ -169,6 +187,11 @@
 
 @push('scripts')
 <script type="module">
+    const formatInr = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value || 0);
+    const emiFields = ['emi-amount', 'emi-rate', 'emi-tenure'].map(id => document.getElementById(id));
+    const updateEmi = () => { const [amount, rate, tenure] = emiFields.map(field => Number(field?.value || 0)); const monthly = rate / 12 / 100; const emi = monthly ? amount * monthly * ((1 + monthly) ** tenure) / (((1 + monthly) ** tenure) - 1) : (tenure ? amount / tenure : 0); document.getElementById('emi-result').textContent = formatInr(emi); document.getElementById('emi-total').textContent = formatInr(emi * tenure); };
+    emiFields.forEach(field => field?.addEventListener('input', updateEmi)); updateEmi();
+
     const data = {
         funnel: @json($funnel),
         monthly: @json($monthly),

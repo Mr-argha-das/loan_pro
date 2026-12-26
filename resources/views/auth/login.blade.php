@@ -5,13 +5,14 @@
 @section('content')
     <div class="row g-0 justify-content-center" style="max-width:960px;width:100%">
         <div class="col-lg-6 d-none d-lg-flex flex-column justify-content-center text-white p-5">
-            <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="d-flex align-items-center gap-3 mb-2">
                 <span class="lp-sidebar__mark" style="width:46px;height:46px;font-size:1.1rem">LP</span>
                 <div>
                     <div class="fw-bold fs-5">LoanPro</div>
                     <div class="text-uppercase" style="font-size:.7rem;letter-spacing:.12em;opacity:.7">Finance &amp; Insurance</div>
                 </div>
             </div>
+            <p class="small mb-4" style="opacity:.75;max-width:34rem">{{ \App\Models\Setting::get('login_description', 'Manage your lending and insurance business from one secure workspace.') }}</p>
 
             <h2 class="text-white mb-3" style="font-size:1.7rem;line-height:1.3">
                 One platform for your entire lending &amp; insurance book.

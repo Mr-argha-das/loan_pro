@@ -112,6 +112,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::prefix('insurance')->name('insurance.')->group(function () {
         Route::get('/', [LoanApplicationController::class, 'insurance'])->name('index');
         Route::get('create', [InsuranceApplicationController::class, 'create'])->name('create');
+        Route::get('renewals', [InsuranceApplicationController::class, 'renewals'])->name('renewals');
         Route::post('/', [InsuranceApplicationController::class, 'store'])->name('store');
         Route::get('{insurance}', [LoanApplicationController::class, 'showInsurance'])->name('show');
         Route::put('{insurance}', [InsuranceApplicationController::class, 'update'])->name('update');
