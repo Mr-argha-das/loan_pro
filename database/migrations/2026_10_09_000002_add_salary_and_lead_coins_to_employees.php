@@ -8,16 +8,24 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('employees', function (Blueprint $table) {
-            $table->decimal('monthly_salary', 14, 2)->nullable()->after('monthly_target');
-            $table->decimal('coin_per_approved_lead', 10, 2)->default(0)->after('monthly_salary');
-        });
+        if (! Schema::hasColumn('employees', 'monthly_salary') || ! Schema::hasColumn('employees', 'coin_per_approved_lead')) {
+            Schema::table('employees', function (Blueprint $table) {
+                if (! Schema::hasColumn('employees', 'monthly_salary')) {
+                    $table->decimal('monthly_salary', 14, 2)->nullable()->after('monthly_target');
+                }
+                if (! Schema::hasColumn('employees', 'coin_per_approved_lead')) {
+                    $table->decimal('coin_per_approved_lead', 10, 2)->default(0)->after('monthly_salary');
+                }
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('employees', function (Blueprint $table) {
-            $table->dropColumn(['monthly_salary', 'coin_per_approved_lead']);
-        });
+        foreach (['monthly_salary', 'coin_per_approved_lead'] as $column) {
+            if (Schema::hasColumn('employees', $column)) {
+                Schema::table('employees', fn (Blueprint $table) => $table->dropColumn($column));
+            }
+        }
     }
 };
