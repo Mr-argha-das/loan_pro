@@ -11,6 +11,27 @@ import Chart from 'chart.js/auto';
 window.bootstrap = bootstrap;
 window.Chart = Chart;
 
+/* ------------------------------------------------------------------ live header clock */
+const clock = document.querySelector('[data-live-clock]');
+if (clock) {
+    const tick = () => clock.textContent = new Intl.DateTimeFormat('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit'
+    }).format(new Date());
+    tick(); setInterval(tick, 1000);
+}
+
+/* ------------------------------------------------------------------ attendance location */
+document.addEventListener('submit', (event) => {
+    const form = event.target.closest?.('[data-attendance-geo]');
+    if (!form || form.dataset.locationReady || !navigator.geolocation) return;
+    event.preventDefault();
+    navigator.geolocation.getCurrentPosition((position) => {
+        form.querySelector('[name=latitude]')?.setAttribute('value', position.coords.latitude);
+        form.querySelector('[name=longitude]')?.setAttribute('value', position.coords.longitude);
+        form.dataset.locationReady = '1'; form.submit();
+    }, () => { form.dataset.locationReady = '1'; form.submit(); }, { enableHighAccuracy: true, timeout: 8000 });
+});
+
 /* ------------------------------------------------------------------ csrf */
 
 const csrfToken = () =>
@@ -126,8 +147,21 @@ window.LoanPro = {
         }
 
         container.classList.add('opacity-50');
-        const query = new URLSearchParams({ ...params, _ts: Date.now() }).toString();
-        const payload = await LoanPro.request(`${url}?${query}`, {
+
+        // Merge the parameters into the query string of the target URL instead of
+        // appending a second "?" - a broken URL turns "?page=2" into "?page=2?_ts=..."
+        // and the server then falls back to page 1.
+        const target = new URL(url, window.location.origin);
+
+        Object.entries(params).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && value !== '') {
+                target.searchParams.set(key, value);
+            }
+        });
+
+        target.searchParams.set('_ts', Date.now());
+
+        const payload = await LoanPro.request(target.toString(), {
             headers: { Accept: 'application/json' },
         });
         container.innerHTML = payload.html;
@@ -328,15 +362,11 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // A form (or a submit button inside it) guarded by data-confirm: submit it now.
-        // requestSubmit() fires a submit event, not a click, so the guard does not loop.
-        if (trigger.tagName === 'FORM') {
-            trigger.requestSubmit();
-            return;
-        }
-
-        if (trigger.tagName === 'BUTTON' && trigger.form) {
-            trigger.form.requestSubmit(trigger);
+        // Destructive buttons normally live inside a regular POST/DELETE form.
+        // Submit that form after the confirmation instead of silently stopping.
+        const parentForm = trigger.closest('form');
+        if (parentForm) {
+            parentForm.submit();
             return;
         }
 
@@ -415,12 +445,17 @@ document.addEventListener('DOMContentLoaded', () => {
     /* notification bell */
     document.querySelector('[data-notification-bell]')?.addEventListener('click', async (event) => {
         event.preventDefault();
-        const payload = await LoanPro.request('/notifications/feed');
         const dropdown = document.getElementById('lp-notification-feed');
-
-        if (dropdown) {
-            dropdown.innerHTML = payload.html;
+        try {
+            const payload = await LoanPro.request('/notifications/feed');
+            if (dropdown) {
+                dropdown.innerHTML = payload.html;
+                bootstrap.Dropdown.getOrCreateInstance(event.currentTarget).show();
+            }
+        } catch (error) {
+            if (dropdown) dropdown.innerHTML = '<div class="lp-empty py-4"><i class="bi bi-exclamation-triangle"></i>Unable to load notifications. Please try again.</div>';
             bootstrap.Dropdown.getOrCreateInstance(event.currentTarget).show();
+            LoanPro.toast(error.message ?? 'Unable to load notifications.', 'danger');
         }
     });
 

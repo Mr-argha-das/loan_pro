@@ -11,6 +11,7 @@ use App\Models\PaymentMethod;
 use App\Models\Setting;
 use App\Services\ExportService;
 use App\Services\InvoiceService;
+use App\Services\PaymentService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -21,6 +22,7 @@ class InvoiceController extends Controller
 {
     public function __construct(
         protected InvoiceService $invoices,
+        protected PaymentService $payments,
     ) {
     }
 
@@ -46,7 +48,7 @@ class InvoiceController extends Controller
         return view('finance.invoices.index', [
             'invoices' => $invoices,
             'stats' => $this->invoices->stats($request->user()),
-            'customers' => $this->invoices->customerOptions()->pluck('name', 'id'),
+            'customers' => $this->invoices->customerOptions(),
             'filters' => $request->all(),
         ]);
     }
@@ -173,11 +175,6 @@ class InvoiceController extends Controller
                 'email' => Setting::get('company_email'),
                 'phone' => Setting::get('company_phone'),
                 'gst' => Setting::get('gst_number'),
-                'pan' => Setting::get('company_pan'),
-                'sac' => Setting::get('company_sac_code'),
-                'bank_name' => Setting::get('bank_name'),
-                'bank_account' => Setting::get('bank_account_number'),
-                'bank_ifsc' => Setting::get('bank_ifsc'),
             ],
         ])->setPaper('a4');
 

@@ -25,7 +25,7 @@ class InsuranceApplication extends Model
         'application_code', 'lead_id', 'customer_id', 'product_id', 'product_category_id',
         'product_subcategory_id', 'application_status_id', 'status', 'policy_number', 'sum_assured',
         'premium_amount', 'premium_frequency', 'policy_term_years', 'policy_start_date',
-        'policy_end_date', 'nominee_name', 'nominee_relation', 'nominee_dob', 'commission_amount',
+        'policy_end_date', 'renewal_date', 'nominee_name', 'nominee_relation', 'nominee_dob', 'commission_amount',
         'insurer_id', 'rejection_reason', 'notes', 'assigned_to', 'created_by', 'submitted_at',
         'approved_at', 'issued_at',
     ];
@@ -36,6 +36,7 @@ class InsuranceApplication extends Model
         'commission_amount' => 'decimal:2',
         'policy_start_date' => 'date',
         'policy_end_date' => 'date',
+        'renewal_date' => 'date',
         'nominee_dob' => 'date',
         'submitted_at' => 'datetime',
         'approved_at' => 'datetime',

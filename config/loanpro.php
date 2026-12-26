@@ -231,25 +231,6 @@ return [
                 'status' => 'Status',
             ],
             'searchable' => ['name', 'code', 'city'],
-            // Full add/edit form for a lender. Keys must also exist in 'rules' below.
-            'fields' => [
-                'lender_type' => ['label' => 'Type', 'type' => 'select', 'options' => [
-                    'bank' => 'Bank', 'nbfc' => 'NBFC', 'hfc' => 'Housing finance', 'insurer' => 'Insurer', 'fintech' => 'Fintech', 'other' => 'Other',
-                ]],
-                'online_status' => ['label' => 'Mode', 'type' => 'select', 'options' => ['online' => 'Online', 'offline' => 'Offline']],
-                'status' => ['label' => 'Status', 'type' => 'select', 'options' => ['active' => 'Active', 'inactive' => 'Inactive', 'suspended' => 'Suspended']],
-                'code' => ['label' => 'Code (leave blank to auto-generate)', 'type' => 'text'],
-                'contact_person' => ['label' => 'Contact person', 'type' => 'text'],
-                'contact_number' => ['label' => 'Contact number', 'type' => 'text'],
-                'contact_email' => ['label' => 'Contact email', 'type' => 'email'],
-                'website' => ['label' => 'Website', 'type' => 'url'],
-                'processing_time_days' => ['label' => 'Processing time (days)', 'type' => 'number'],
-                'min_ticket_size' => ['label' => 'Min ticket size (₹)', 'type' => 'number'],
-                'max_ticket_size' => ['label' => 'Max ticket size (₹)', 'type' => 'number'],
-                'city' => ['label' => 'City', 'type' => 'text'],
-                'address' => ['label' => 'Address', 'type' => 'textarea'],
-                'remarks' => ['label' => 'Remarks', 'type' => 'textarea'],
-            ],
             'rules' => [
                 'code' => ['nullable', 'string', 'max:40', 'unique:lenders,code'],
                 'lender_type' => ['nullable', 'in:bank,nbfc,hfc,insurer,fintech,other'],
@@ -262,8 +243,6 @@ return [
                 'min_ticket_size' => ['nullable', 'numeric', 'min:0'],
                 'max_ticket_size' => ['nullable', 'numeric', 'min:0'],
                 'city' => ['nullable', 'string', 'max:80'],
-                'address' => ['nullable', 'string', 'max:255'],
-                'remarks' => ['nullable', 'string', 'max:2000'],
                 'status' => ['nullable', 'in:active,inactive,suspended'],
             ],
         ],
@@ -342,6 +321,25 @@ return [
     'attendance' => [
         'late_grace_minutes' => 15,
         'half_day_minutes' => 300,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Location naming
+    |--------------------------------------------------------------------------
+    |
+    | Check-in / check-out GPS fixes are shown with a place name instead of raw
+    | coordinates. The office configured in Settings wins, then the reverse
+    | geocode provider below, then the closest city from `config/geo.php`.
+    |
+    */
+
+    'geocoding' => [
+        'enabled' => env('GEOCODING_ENABLED', true),
+        'endpoint' => env('GEOCODING_ENDPOINT', 'https://nominatim.openstreetmap.org/reverse'),
+        'user_agent' => env('GEOCODING_USER_AGENT', 'LoanPro Attendance'),
+        'timeout' => (int) env('GEOCODING_TIMEOUT', 3),
+        'city_radius_km' => (float) env('GEOCODING_CITY_RADIUS_KM', 60),
     ],
 
 ];

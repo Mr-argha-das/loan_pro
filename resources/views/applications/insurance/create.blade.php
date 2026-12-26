@@ -81,6 +81,7 @@
                                       :value="old('premium_frequency', 'yearly')" />
                         </div>
                         <div class="col-md-4"><x-input name="policy_term_years" label="Policy term (years)" type="number" min="1" max="50" required :value="old('policy_term_years', 20)" /></div>
+                        <div class="col-md-4"><x-input name="renewal_date" label="Renewal date" type="date" :value="old('renewal_date')" /></div>
                         <div class="col-md-4">
                             <label class="form-label" for="assigned_to">Assign to</label>
                             <select class="form-select" id="assigned_to" name="assigned_to">

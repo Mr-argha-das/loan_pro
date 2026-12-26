@@ -30,6 +30,7 @@ class DashboardController extends Controller
             'disbursements' => $this->dashboard->monthlyDisbursement($user),
             'recentLeads' => $this->dashboard->recentLeads($user, 7),
             'products' => $this->dashboard->productSummary(),
+            'insuranceRenewals' => $this->dashboard->upcomingInsuranceRenewals(10),
         ]);
     }
 

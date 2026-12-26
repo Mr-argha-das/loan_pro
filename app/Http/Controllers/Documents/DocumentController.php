@@ -57,7 +57,9 @@ class DocumentController extends Controller
             'documentable_type' => ['required', 'in:lead,customer,loan_application,insurance_application,invoice,disbursement'],
             'documentable_id' => ['required', 'integer'],
             'document_type_id' => ['required', 'exists:document_types,id'],
-            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'file' => ['required_without:files', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'files' => ['required_without:file', 'nullable', 'array', 'min:1'],
+            'files.*' => ['file', 'mimes:jpg,jpeg,png', 'max:5120'],
             'is_required' => ['nullable', 'boolean'],
             'issued_number' => ['nullable', 'string', 'max:120'],
             'expires_at' => ['nullable', 'date'],
@@ -65,12 +67,15 @@ class DocumentController extends Controller
 
         $owner = $this->resolveOwner($data['documentable_type'], (int) $data['documentable_id']);
 
-        $document = $this->documents->store($owner, $request->file('file'), [
+        $files = $request->file('files', []);
+        if ($request->hasFile('file')) $files = [$request->file('file')];
+        $documents = collect($files)->map(fn ($file) => $this->documents->store($owner, $file, [
             'document_type_id' => $data['document_type_id'],
             'is_required' => (bool) ($data['is_required'] ?? false),
             'issued_number' => $data['issued_number'] ?? null,
             'expires_at' => $data['expires_at'] ?? null,
-        ], $request->user());
+        ], $request->user()));
+        $document = $documents->first();
 
         if ($request->expectsJson()) {
             return $this->ok('Document uploaded successfully.', ['document' => $this->payload($document)]);
@@ -100,21 +105,6 @@ class DocumentController extends Controller
         }
 
         return back()->with('success', 'Document replaced successfully.');
-    }
-
-    /** Sets or corrects the document type (e.g. PAN, Bank details) of an uploaded file. */
-    public function setType(Request $request, Document $document): RedirectResponse
-    {
-        $this->authorize('setType', $document);
-
-        $data = $request->validate([
-            'document_type_id' => ['required', 'exists:document_types,id'],
-        ]);
-
-        $document->update(['document_type_id' => $data['document_type_id']]);
-        $document->load('documentType');
-
-        return back()->with('success', 'Document type set to '.$document->documentType?->name.'.');
     }
 
     public function verify(Request $request, Document $document): RedirectResponse|JsonResponse

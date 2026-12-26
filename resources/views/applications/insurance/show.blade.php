@@ -27,6 +27,7 @@
                     <div class="col-6 col-md-4"><span class="text-muted">Plan:</span> <span class="fw-semibold">{{ $application->plan?->name ?? '—' }}</span></div>
                     <div class="col-6 col-md-4"><span class="text-muted">Start date:</span> <span class="fw-semibold">{{ \App\Support\Format::date($application->policy_start_date) }}</span></div>
                     <div class="col-6 col-md-4"><span class="text-muted">End date:</span> <span class="fw-semibold">{{ \App\Support\Format::date($application->policy_end_date) }}</span></div>
+                    <div class="col-6 col-md-4"><span class="text-muted">Renewal date:</span> <span class="fw-semibold">{{ \App\Support\Format::date($application->renewal_date) }}</span></div>
                     <div class="col-6 col-md-4"><span class="text-muted">Status:</span> <x-status-badge :status="$application->status" /></div>
                     <div class="col-6 col-md-4"><span class="text-muted">Nominee:</span> <span class="fw-semibold">{{ $application->nominee_name ?? '—' }}{{ $application->nominee_relation ? ' ('.$application->nominee_relation.')' : '' }}</span></div>
                     <div class="col-6 col-md-4"><span class="text-muted">Commission:</span> <span class="fw-semibold">{{ \App\Support\Format::money($application->commission_amount) }}</span></div>
@@ -41,6 +42,9 @@
             </x-card>
 
             <x-card title="Documents" icon="bi-folder-check" class="mt-4">
+                @can('create', App\Models\Document::class)
+                    <div class="text-end mb-2"><button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#property-photos-modal"><i class="bi bi-images"></i> Upload property photos</button></div>
+                @endcan
                 <div class="table-responsive">
                     <table class="lp-table">
                         <thead>
@@ -54,7 +58,7 @@
                         <tbody>
                             @forelse ($application->documents as $document)
                                 <tr>
-                                    <td class="fw-semibold">{{ $document->typeName() }}</td>
+                                    <td class="fw-semibold">{{ $document->documentType?->name ?? 'Document' }}</td>
                                     <td><x-status-badge :status="$document->status" /></td>
                                     <td class="text-muted text-nowrap">{{ \App\Support\Format::date($document->created_at) }}</td>
                                     <td class="text-end">
@@ -90,4 +94,12 @@
             @endif
         </div>
     </div>
+    @can('create', App\Models\Document::class)
+        @php $propertyPhotoType = App\Models\DocumentType::query()->where('code', 'property_photos')->first(); @endphp
+        @if ($propertyPhotoType)
+            <x-modal id="property-photos-modal" title="Upload property photos" :action="route('documents.store')" submit-label="Upload photos">
+                <input type="hidden" name="documentable_type" value="insurance_application"><input type="hidden" name="documentable_id" value="{{ $application->id }}"><input type="hidden" name="document_type_id" value="{{ $propertyPhotoType->id }}"><input type="file" class="form-control" name="files[]" accept="image/jpeg,image/png" multiple required>
+            </x-modal>
+        @endif
+    @endcan
 @endsection

@@ -58,9 +58,7 @@ class LenderController extends Controller
 
         $amount = (float) $request->input('loan_amount', 500000);
         $tenure = (int) $request->input('tenure_months', 36);
-        // Monthly income of the customer on the lead. Only banks whose income band
-        // (min_monthly_income .. max_monthly_income) contains it are offered.
-        $income = (float) $request->input('monthly_income', 0);
+        $monthlyIncome = $request->filled('monthly_income') ? (float) $request->input('monthly_income') : null;
 
         $query = LenderProduct::query()
             ->with(['lender', 'category'])
@@ -74,15 +72,15 @@ class LenderController extends Controller
                 $q->where(fn ($sub) => $sub->where('product_name', 'like', "%{$term}%")
                     ->orWhereHas('lender', fn ($l) => $l->where('name', 'like', "%{$term}%")));
             })
-            // Strict income matching: no income on the lead = nothing to match; a product without
-            // an income band is never offered; otherwise the income must fall inside the band.
-            ->when($income <= 0, fn ($q) => $q->whereRaw('1 = 0'))
-            ->when($income > 0, fn ($q) => $q
-                ->where(fn ($band) => $band->whereNotNull('min_monthly_income')->orWhereNotNull('max_monthly_income'))
-                ->where(fn ($band) => $band->whereNull('min_monthly_income')->orWhere('min_monthly_income', '<=', $income))
-                ->where(fn ($band) => $band->whereNull('max_monthly_income')->orWhere('max_monthly_income', '>=', $income)))
             ->when($request->filled('min_amount'), fn ($q) => $q->where('max_amount', '>=', $request->input('min_amount')))
-            ->when($request->filled('max_amount'), fn ($q) => $q->where('min_amount', '<=', $request->input('max_amount')));
+            ->when($request->filled('max_amount'), fn ($q) => $q->where('min_amount', '<=', $request->input('max_amount')))
+            ->when($monthlyIncome !== null, fn ($q) => $q
+                ->where(function ($income) use ($monthlyIncome) {
+                    $income->whereNull('min_monthly_income')->orWhere('min_monthly_income', '<=', $monthlyIncome);
+                })
+                ->where(function ($income) use ($monthlyIncome) {
+                    $income->whereNull('max_monthly_income')->orWhere('max_monthly_income', '>=', $monthlyIncome);
+                }));
 
         $sort = $request->string('sort', 'roi')->toString();
         $direction = $request->string('direction')->toString() === 'desc' ? 'desc' : 'asc';
@@ -111,7 +109,6 @@ class LenderController extends Controller
                 'processing_fee' => $product->processingFeeAmount($amount),
                 'emi' => $product->calculateEmi($amount, $tenure),
                 'eligibility' => $product->eligibility,
-                'income_band' => $this->incomeBand($product),
                 'required_documents' => $product->required_documents ?? [],
             ];
         });
@@ -125,24 +122,5 @@ class LenderController extends Controller
                 'tenure' => $tenure,
             ])->render(),
         ]);
-    }
-
-    /** Human readable income band, e.g. "₹25,000 – ₹30,000/month". */
-    protected function incomeBand(LenderProduct $product): ?string
-    {
-        $min = $product->min_monthly_income !== null ? (float) $product->min_monthly_income : null;
-        $max = $product->max_monthly_income !== null ? (float) $product->max_monthly_income : null;
-
-        if ($min === null && $max === null) {
-            return null;
-        }
-
-        $fmt = fn (float $v) => '₹'.number_format($v, 0, '.', ',');
-
-        return match (true) {
-            $min !== null && $max !== null => $fmt($min).' – '.$fmt($max).' /month',
-            $min !== null => 'Above '.$fmt($min).' /month',
-            default => 'Up to '.$fmt($max).' /month',
-        };
     }
 }

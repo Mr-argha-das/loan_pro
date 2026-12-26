@@ -1,256 +1,104 @@
-@php
-    use App\Support\AmountInWords;
-
-    $money = fn ($value) => number_format((float) $value, 2);
-    $items = $invoice->items->sortBy('sort_order')->values();
-    $half = fn ($value) => number_format(round(((float) $value) / 2, 2), 2);
-    $halfRate = fn ($rate) => rtrim(rtrim(number_format(((float) $rate) / 2, 3), '0'), '.');
-    $customer = $invoice->customer;
-    $customerAddress = collect([$customer?->address, $customer?->city, $customer?->state, $customer?->pincode])
-        ->filter()->implode(', ');
-    $gstin = $invoice->gstin ?: $customer?->gstin;
-    $pan = $invoice->pan_number ?: $customer?->pan_number;
-    $taxTotal = (float) $invoice->tax_amount;
-    $taxRate = $items->max('tax_rate') ?: $invoice->tax_rate;
-
-    // Logo: file ko public/images/logo.png me rakho (PNG/JPG)
-    $logoPath = public_path('images/logo.png');
-    $logoSrc = file_exists($logoPath)
-        ? 'data:image/png;base64,'.base64_encode(file_get_contents($logoPath))
-        : null;
-@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tax Invoice {{ $invoice->invoice_number }}</title>
-
-<style>
-    body { font-family: Arial, sans-serif; font-size: 12px; color: #111827; }
-    .invoice { width: 100%; border-collapse: collapse; table-layout: fixed; border: 2px solid #0b2f6b; }
-    .invoice th, .invoice td { border: 1px solid #9ca3af; padding: 6px; vertical-align: middle; overflow-wrap: break-word; }
-    .center { text-align: center; }
-    .right { text-align: right; }
-    .bold { font-weight: bold; }
-    .muted { color: #4b5563; }
-
-    /* Header */
-    .head { background: #ffffff; border-bottom: 3px solid #c9a227 !important; text-align: center; }
-    .logo { height: 85px; }
-    .company-title { font-size: 20px; font-weight: bold; color: #0b2f6b; }
-    .head-info { font-size: 11px; color: #374151; line-height: 1.6; }
-    .title-bar { background: #0b2f6b; color: #ffffff; text-align: center; padding: 7px; font-size: 15px; font-weight: bold; letter-spacing: 3px; }
-    .title-bar span { color: #e6c35c; font-size: 10px; letter-spacing: 1px; font-weight: normal; }
-
-    /* Customer + details */
-    .to-box { background: #f1f5fb; }
-    .meta-box { background: #fdf8e7; }
-    .label { color: #0b2f6b; font-weight: bold; }
-
-    /* Items */
-    .th-row th { background: #c9a227; color: #ffffff; font-size: 11px; text-transform: uppercase; border-color: #a8851a; }
-    .row-odd td { background: #ffffff; }
-    .row-even td { background: #f6f8fc; }
-
-    /* Totals */
-    .t-label { background: #eef2f9; font-weight: bold; color: #0b2f6b; text-align: right; }
-    .t-tax { background: #fdf8e7; font-weight: bold; color: #7a5c06; text-align: right; }
-    .t-disc { background: #fef2f2; font-weight: bold; color: #b91c1c; text-align: right; }
-    .grand { background: #0b2f6b; color: #e6c35c; font-weight: bold; font-size: 14px; }
-    .grand-amt { background: #0b2f6b; color: #ffffff; font-weight: bold; font-size: 14px; text-align: right; }
-
-    .amount-words { background: #fdf8e7; color: #5c4504; font-weight: bold; }
-    .bank { background: #f1f5fb; line-height: 1.7; }
-    .signature { height: 115px; vertical-align: bottom !important; text-align: center; background: #fdf8e7; }
-    .sig-co { color: #0b2f6b; }
-</style>
+    <meta charset="utf-8">
+    <title>{{ $invoice->invoice_number }}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #172B4D; margin: 0; padding: 28px 32px; }
+        .head { display: flex; justify-content: space-between; border-bottom: 2px solid #1677FF; padding-bottom: 12px; margin-bottom: 18px; }
+        .brand { font-size: 17px; font-weight: bold; color: #0B1F3A; }
+        .muted { color: #7A8CA5; }
+        h1 { font-size: 20px; margin: 0 0 4px; letter-spacing: 1px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th { background: #F5F8FC; text-align: left; padding: 7px 8px; border-bottom: 1px solid #E5EBF3; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; }
+        td { padding: 7px 8px; border-bottom: 1px solid #EEF2F7; }
+        .right { text-align: right; }
+        .totals { width: 46%; margin-left: auto; margin-top: 14px; }
+        .totals td { border: none; padding: 4px 0; }
+        .totals .grand td { border-top: 1px solid #E5EBF3; padding-top: 8px; font-size: 13px; font-weight: bold; color: #1677FF; }
+        .meta { display: flex; gap: 28px; margin-bottom: 12px; }
+        .meta div { flex: 1; }
+        .label { font-size: 9px; text-transform: uppercase; letter-spacing: .08em; color: #7A8CA5; margin-bottom: 3px; }
+        .terms { margin-top: 20px; font-size: 9.5px; color: #7A8CA5; white-space: pre-line; border-top: 1px solid #E5EBF3; padding-top: 10px; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 10px; background: #E8F1FF; color: #1677FF; font-size: 9px; text-transform: uppercase; letter-spacing: .06em; }
+    </style>
 </head>
-
 <body>
-
-<table class="invoice">
-
-    <!-- Company Header with Logo -->
-    <tr>
-        <td colspan="8" class="head">
-            @if ($logoSrc)
-                <img src="{{ $logoSrc }}" class="logo" alt="{{ $company['name'] }}"><br>
-            @else
-                <div class="company-title">{{ strtoupper($company['name']) }}</div>
-            @endif
-            <div class="head-info">
-                @if (filled($company['tagline'])) {{ $company['tagline'] }}<br> @endif
-                @if (filled($company['address'])) {{ $company['address'] }}<br> @endif
-                @if (filled($company['phone']) || filled($company['email']))
-                    {{ collect([$company['phone'] ? 'Phone: '.$company['phone'] : null, $company['email'] ? 'Email: '.$company['email'] : null])->filter()->implode('  |  ') }}
-                @endif
+    <div class="head">
+        <div>
+            <div class="brand">{{ $company['name'] }}</div>
+            <div class="muted">{{ $company['address'] }}</div>
+            <div class="muted">
+                {{ $company['email'] }}@if ($company['phone']) · {{ $company['phone'] }}@endif
+                @if ($company['gst'])<br>GSTIN: {{ $company['gst'] }}@endif
             </div>
-        </td>
-    </tr>
+        </div>
+        <div class="right">
+            <h1>INVOICE</h1>
+            <div><strong>{{ $invoice->invoice_number }}</strong></div>
+            <div class="muted">Date: {{ \App\Support\Format::date($invoice->invoice_date) }}</div>
+            <div class="muted">Due: {{ \App\Support\Format::date($invoice->due_date) }}</div>
+            <div style="margin-top:6px"><span class="badge">{{ \App\Support\Format::titleCase($invoice->status) }}</span></div>
+        </div>
+    </div>
 
-    <!-- Title bar -->
-    <tr>
-        <td colspan="8" class="title-bar">
-            TAX INVOICE<br>
-            <span>Original copy for recipient</span>
-        </td>
-    </tr>
+    <div class="meta">
+        <div>
+            <div class="label">Billed to</div>
+            <div><strong>{{ $invoice->customer?->name }}</strong></div>
+            <div class="muted">
+                {{ $invoice->customer?->address }}<br>
+                {{ collect([$invoice->customer?->city, $invoice->customer?->pincode])->filter()->implode(' - ') }}<br>
+                {{ $invoice->customer?->mobile }} · {{ $invoice->customer?->email }}
+            </div>
+        </div>
+        <div>
+            <div class="label">References</div>
+            <div class="muted">
+                @if ($invoice->lead)Lead: {{ $invoice->lead->lead_code }}<br>@endif
+                @if ($invoice->application)Application: {{ $invoice->application->application_code }}<br>@endif
+                @if ($invoice->place_of_supply)Place of supply: {{ $invoice->place_of_supply }}@endif
+            </div>
+        </div>
+    </div>
 
-    <!-- Customer and Invoice Details -->
-    <tr>
-        <td colspan="5" rowspan="2" class="to-box" style="vertical-align: top;">
-            <span class="label">To,</span><br><br>
+    <table>
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th class="right">Qty</th>
+                <th class="right">Rate</th>
+                <th class="right">Tax</th>
+                <th class="right">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($invoice->items as $item)
+                <tr>
+                    <td>{{ $item->description }}</td>
+                    <td class="right">{{ rtrim(rtrim(number_format((float) $item->quantity, 2), '0'), '.') }}</td>
+                    <td class="right">{{ \App\Support\Format::money($item->unit_price) }}</td>
+                    <td class="right">{{ $item->tax_rate }}%</td>
+                    <td class="right">{{ \App\Support\Format::money($item->line_total) }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
 
-            <b>{{ $customer?->name ?? '—' }}</b>
-            @if ($customerAddress !== '')
-                <br>{{ $customerAddress }}
-            @endif
-            @if (filled($gstin))
-                <br><span class="label">GSTIN:</span> {{ $gstin }}
-            @endif
-            @if (filled($pan))
-                <br><span class="label">PAN NO.:</span> {{ $pan }}
-            @endif
-            @if (filled($customer?->mobile))
-                <br><span class="label">Mobile:</span> {{ $customer->mobile }}
-            @endif
-        </td>
+    <table class="totals">
+        <tr><td>Subtotal</td><td class="right">{{ \App\Support\Format::money($invoice->subtotal) }}</td></tr>
+        <tr><td>Tax</td><td class="right">{{ \App\Support\Format::money($invoice->tax_amount) }}</td></tr>
+        <tr><td>Discount</td><td class="right">-{{ \App\Support\Format::money($invoice->discount) }}</td></tr>
+        <tr><td>Paid</td><td class="right">{{ \App\Support\Format::money($invoice->paid_amount) }}</td></tr>
+        <tr class="grand"><td>Total</td><td class="right">{{ \App\Support\Format::money($invoice->total) }}</td></tr>
+        <tr><td>Balance due</td><td class="right"><strong>{{ \App\Support\Format::money($invoice->balance_amount) }}</strong></td></tr>
+    </table>
 
-        <td colspan="3" class="meta-box">
-            <span class="label">Invoice NO:</span> {{ $invoice->invoice_number }}
-        </td>
-    </tr>
-
-    <tr>
-        <td colspan="3" class="meta-box">
-            <span class="label">DATE:</span> {{ $invoice->invoice_date?->format('d/m/Y') ?? '—' }}
-            @if ($invoice->due_date)
-                &nbsp;&nbsp; <span class="label">DUE:</span> {{ $invoice->due_date->format('d/m/Y') }}
-            @endif
-            <br><br>
-            <span class="label">Product:</span> {{ $invoice->title ?: '—' }}
-            @if ($invoice->place_of_supply)
-                <br><span class="label">Place of supply:</span> {{ $invoice->place_of_supply }}
-            @endif
-        </td>
-    </tr>
-
-    <!-- Items Heading -->
-    <tr class="th-row">
-        <th style="width: 6%;">Sr.</th>
-        <th colspan="2" style="width: 30%;">Description</th>
-        <th style="width: 12%;">HSN / SAC</th>
-        <th style="width: 12%;">Qty</th>
-        <th style="width: 14%;">Rate</th>
-        <th style="width: 8%;">Tax %</th>
-        <th style="width: 18%;">Amount</th>
-    </tr>
-
-    <!-- Items -->
-    @forelse ($items as $item)
-        <tr class="{{ $loop->odd ? 'row-odd' : 'row-even' }}">
-            <td class="center">{{ $loop->iteration }}</td>
-            <td colspan="2">
-                <b>{{ $item->description }}</b>
-                @if ((float) $item->discount > 0)
-                    <br><span style="color: #b91c1c;">Discount: {{ $money($item->discount) }}</span>
-                @endif
-            </td>
-            <td class="center">{{ $item->hsn_code ?: '—' }}</td>
-            <td class="center">{{ rtrim(rtrim(number_format((float) $item->quantity, 2), '0'), '.') }} {{ $item->unit }}</td>
-            <td class="right">{{ $money($item->unit_price) }}</td>
-            <td class="center">{{ rtrim(rtrim(number_format((float) $item->tax_rate, 2), '0'), '.') }}%</td>
-            <td class="right">{{ $money($item->line_total) }}</td>
-        </tr>
-    @empty
-        <tr>
-            <td colspan="8" class="center muted">No line items.</td>
-        </tr>
-    @endforelse
-
-    <!-- Totals -->
-    <tr>
-        <td colspan="7" class="t-label">Subtotal</td>
-        <td class="right bold">{{ $money($invoice->subtotal) }}</td>
-    </tr>
-
-    @if ((float) $invoice->discount > 0)
-        <tr>
-            <td colspan="7" class="t-disc">Discount</td>
-            <td class="right bold">- {{ $money($invoice->discount) }}</td>
-        </tr>
+    @if ($invoice->terms)
+        <div class="terms"><strong>Terms &amp; conditions</strong><br>{{ $invoice->terms }}</div>
     @endif
 
-    @if ($taxTotal > 0)
-        <tr>
-            <td colspan="7" class="t-tax">ADD: CGST {{ $halfRate($taxRate) }}%</td>
-            <td class="right bold">{{ $half($taxTotal) }}</td>
-        </tr>
-        <tr>
-            <td colspan="7" class="t-tax">ADD: SGST {{ $halfRate($taxRate) }}%</td>
-            <td class="right bold">{{ $half($taxTotal) }}</td>
-        </tr>
-    @endif
-
-    <tr>
-        <td colspan="3" class="muted">
-            @if ((float) $invoice->paid_amount > 0)
-                Paid: {{ $money($invoice->paid_amount) }}<br>
-                Balance due: {{ $money($invoice->balance_amount) }}
-            @endif
-        </td>
-        <td colspan="4" class="grand right">GRAND TOTAL</td>
-        <td class="grand-amt">{{ $money($invoice->total) }}</td>
-    </tr>
-
-    <!-- Amount in Words -->
-    <tr>
-        <td colspan="8" class="amount-words">
-            Amount in Words: {{ AmountInWords::rupees($invoice->total) }}
-        </td>
-    </tr>
-
-    <!-- Bank, registration details and signature -->
-    <tr>
-        <td colspan="5" class="bank" style="vertical-align: top;">
-            @if (filled($company['bank_name']) || filled($company['bank_ifsc']))
-                <span class="label">Bank:</span> {{ $company['bank_name'] }}
-                &nbsp;&nbsp;&nbsp;
-                <span class="label">IFSC CODE:</span> {{ $company['bank_ifsc'] }}<br>
-            @endif
-            @if (filled($company['bank_account']))
-                <span class="label">ACCOUNT NO.</span> {{ $company['bank_account'] }}<br>
-            @endif
-            @if (filled($company['gst']))
-                <span class="label">GSTIN NO.</span> {{ $company['gst'] }}<br>
-            @endif
-            @if (filled($company['pan']))
-                <span class="label">PAN:</span> {{ $company['pan'] }}<br>
-            @endif
-            @if (filled($company['sac']))
-                <span class="label">SAC CODE:</span> {{ $company['sac'] }}<br>
-            @endif
-            @if (filled($invoice->notes))
-                <span class="label">Notes:</span> {{ $invoice->notes }}<br>
-            @endif
-            @if (filled($invoice->terms))
-                <span class="label">Terms:</span> {{ $invoice->terms }}
-            @endif
-        </td>
-
-        <td colspan="3" class="signature">
-            <b class="sig-co">For: "{{ strtoupper($company['name']) }}"</b>
-            <br><br><br><br>
-
-            __________________________
-            <br>
-            <b>Authorized Signatory</b><br>
-            <b>Director</b>
-        </td>
-    </tr>
-
-</table>
-
+    <div class="terms">This is a computer generated invoice issued by {{ $company['name'] }}.</div>
 </body>
 </html>

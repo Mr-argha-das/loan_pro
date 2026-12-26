@@ -44,18 +44,16 @@ class SettingController extends Controller
             'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,svg', 'max:2048'],
         ]);
 
+        $existingSettings = Setting::query()->get()->keyBy('key');
+        foreach ($existingSettings as $key => $setting) {
+            if ($setting->type === 'boolean' && ! array_key_exists($key, $data['settings'])) {
+                Setting::set($key, false);
+            }
+        }
         foreach ($data['settings'] as $key => $value) {
-            $setting = Setting::query()->where('key', $key)->first();
-
-            if (! $setting) {
-                continue;
-            }
-
-            if ($setting->type === 'boolean') {
-                $value = filter_var($value, FILTER_VALIDATE_BOOLEAN);
-            }
-
-            Setting::set($key, $value);
+            $setting = $existingSettings->get($key);
+            if (! $setting) continue;
+            Setting::set($key, $setting->type === 'boolean' ? filter_var($value, FILTER_VALIDATE_BOOLEAN) : $value);
         }
 
         if ($request->hasFile('logo')) {

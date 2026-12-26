@@ -8,7 +8,7 @@
     <a href="{{ route('dashboard') }}" class="lp-sidebar__brand text-decoration-none">
         <span class="lp-sidebar__mark">LP</span>
         <span>
-            <span class="lp-sidebar__title d-block">{{ $companyName ?? config('app.name') }}</span>
+            <span class="lp-sidebar__title d-block">LoanPro</span>
             <span class="lp-sidebar__subtitle">Finance &amp; Insurance</span>
         </span>
     </a>
@@ -71,6 +71,20 @@
         @if ($user->hasPermissionTo('customers.view'))
             <a href="{{ route('customers.index') }}" class="lp-nav__link {{ $is(['customers.']) ? 'active' : '' }}">
                 <i class="bi bi-people"></i><span class="lp-nav__label">Customers</span>
+            </a>
+        @endif
+
+        @if ($user->hasPermissionTo('applications.view'))
+            <div class="lp-nav__section">Lending</div>
+
+            <a href="{{ route('applications.index') }}" class="lp-nav__link {{ $is(['applications.']) ? 'active' : '' }}">
+                <i class="bi bi-clipboard-check"></i><span class="lp-nav__label">Loan Applications</span>
+            </a>
+        @endif
+
+        @if ($user->hasPermissionTo('insurance.view'))
+            <a href="{{ route('insurance.index') }}" class="lp-nav__link {{ $is(['insurance.']) ? 'active' : '' }}">
+                <i class="bi bi-umbrella"></i><span class="lp-nav__label">Insurance</span>
             </a>
         @endif
 

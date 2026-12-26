@@ -14,22 +14,14 @@
 
         <div class="col-md-4">
             <x-select name="product_id" label="Product" required :options="$products" :value="$lead?->product_id"
-                      placeholder="Select product" help="Choose Loans or Insurance — the matching categories open below." data-product-select />
+                      placeholder="Select product" help="Loans, Insurance, Cards or Real Estate — all database driven." />
         </div>
         <div class="col-md-4">
-            <label class="form-label" for="product_category_id">Category<span class="req" aria-hidden="true">*</span></label>
-            <select class="form-select" id="product_category_id" name="product_category_id" required data-category-select>
-                <option value="">Select category</option>
-                @foreach ($allCategories as $category)
-                    <option value="{{ $category->id }}" data-product="{{ $category->product_id }}" @selected(($lead?->product_category_id ?? old('product_category_id')) == $category->id)>
-                        {{ $category->name }}
-                    </option>
-                @endforeach
-            </select>
+            <x-select name="product_category_id" label="Category" required :options="$categories" :value="$lead?->product_category_id" placeholder="Select category" />
         </div>
         <div class="col-md-4">
-            <label class="form-label" for="product_subcategory_id">Purpose / Sub category</label>
-            <select class="form-select" id="product_subcategory_id" name="product_subcategory_id">
+            <label class="form-label" for="product_subcategory_id">Purpose / Sub Category<span class="req">*</span></label>
+            <select class="form-select" id="product_subcategory_id" name="product_subcategory_id" required>
                 <option value="">Select purpose</option>
                 @foreach ($subcategories as $subcategory)
                     <option value="{{ $subcategory->id }}" data-category="{{ $subcategory->product_category_id }}"

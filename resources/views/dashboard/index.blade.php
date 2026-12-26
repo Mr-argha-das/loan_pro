@@ -13,123 +13,59 @@
 @endsection
 
 @section('content')
-<style>
-    .lp-stat {
-    min-width: 0;
-     background: linear-gradient(135deg, #1689ed, #0871e8)!important;
-    border: 1px solid var(--lp-border);
-    border-radius: var(--lp-radius);
-    padding: 18px;
-    height: 100%;
-    box-shadow: var(--lp-shadow-xs);
-    transition: box-shadow var(--lp-transition), transform var(--lp-transition);
-}
-
-/* Gradients */
-.card-blue {
-    background: linear-gradient(135deg, #1689ed, #0871e8)!important;
-}
-
-.card-green {
-    background: linear-gradient(135deg, #35ca72, #0cae5c)!important;
-}
-
-.card-purple {
-    background: linear-gradient(135deg, #9550ed, #7b35df)!important;
-}
-
-.card-orange {
-    background: linear-gradient(135deg, #ffc536, #ff9e19)!important;
-}
-
-.card-red {
-    background: linear-gradient(135deg, #fa3d4e, #ed1c35)!important;
-}
-
-.card-cyan {
-    background: linear-gradient(135deg, #16c7c6, #08a9bd)!important;
-}
-
-.card-blue-dark {
-    background: linear-gradient(135deg, #4778e8, #2459ca)!important;
-}
-
-.card-pink {
-    background: linear-gradient(135deg, #ed4c9c, #dd2180)!important;
-}
-
-.lp-stat__label{
-    color: #fff!important;
-}
-
-.lp-stat__value{
-   color: #fff!important; 
-}
-
-.lp-stat__meta{
-     color: #fff!important; 
-}
-
-.lp-stat__meta span.fw-semibold.text-success{
-    color: #fff!important; 
-}
-
-/* Left Icon */
-.lp-stat__icon {
-    width: 46px;
-    height: 46px;
-    min-width: 46px;
-    border-radius: 11px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    font-size: 23px;
-    font-weight: 400;
-
-    background: rgba(255, 255, 255, 0.18)!important;
-    border: 1px solid rgba(255, 255, 255, 0.08)!important;
-    color: #fff!important;
-    box-shadow: inset 0 1px 5px rgba(255, 255, 255, 0.12)!important;
-}
-    
-</style>
-  <div class="row g-3 mb-4">
+    <div class="row g-3 mb-4">
         <div class="col-6 col-xl-3">
             <x-stat-card label="Total Leads" :value="number_format($kpis['total_leads'])" icon="bi-funnel" tone="primary"
-                         :trend="$kpis['total_leads_trend']" meta="vs last year" :href="route('leads.index')" class="card-blue" />
+                         :trend="$kpis['total_leads_trend']" meta="vs last year" :href="route('leads.index')" />
         </div>
         <div class="col-6 col-xl-3">
             <x-stat-card label="New Leads" :value="number_format($kpis['new_leads'])" icon="bi-person-plus" tone="info"
-                         meta="this year" :href="route('leads.index', ['from_date' => now()->startOfYear()->toDateString()])"  class="card-green" />
+                         meta="this year" :href="route('leads.index', ['from_date' => now()->startOfYear()->toDateString()])" />
         </div>
         <div class="col-6 col-xl-3">
             <x-stat-card label="Active Applications" :value="number_format($kpis['active_applications'])" icon="bi-clipboard-check" tone="warning"
-                         meta="in progress" :href="route('applications.index')"  class="card-purple" />
+                         meta="in progress" :href="route('applications.index')" />
         </div>
         <div class="col-6 col-xl-3">
             <x-stat-card label="Approved" :value="number_format($kpis['approved_applications'])" icon="bi-patch-check" tone="success"
-                         meta="ready to disburse" :href="route('applications.index', ['status' => 'approved'])"  class="card-orange" />
+                         meta="ready to disburse" :href="route('applications.index', ['status' => 'approved'])" />
         </div>
 
         <div class="col-6 col-xl-3">
             <x-stat-card label="Pending Applications" :value="number_format($kpis['pending_applications'])" icon="bi-hourglass-split" tone="secondary"
-                         meta="awaiting action"  class="card-red" />
+                         meta="awaiting action" />
         </div>
         <div class="col-6 col-xl-3">
             <x-stat-card label="Disbursed Loans" :value="number_format($kpis['disbursed_loans'])" icon="bi-cash-stack" tone="success"
-                         meta="lifetime" :href="route('disbursements.index')"  class="card-cyan" />
+                         meta="lifetime" :href="route('disbursements.index')" />
         </div>
         <div class="col-6 col-xl-3">
             <x-stat-card label="Total Disbursement" :value="\App\Support\Format::compactInr($kpis['total_disbursement'])" icon="bi-graph-up-arrow" tone="primary"
-                         meta="completed disbursals"  class="card-blue-dark" />
+                         meta="completed disbursals" />
         </div>
         <div class="col-6 col-xl-3">
             <x-stat-card label="Pending Payments" :value="\App\Support\Format::compactInr($kpis['pending_payments'])" icon="bi-exclamation-circle" tone="danger"
-                         meta="outstanding invoices" :href="route('invoices.index', ['status' => 'overdue'])"  class="card-pink" />
+                         meta="outstanding invoices" :href="route('invoices.index', ['status' => 'overdue'])" />
         </div>
     </div>
+
+    <section class="lp-card mb-4" aria-labelledby="emi-title">
+        <div class="lp-card__header"><div><h2 id="emi-title" class="lp-card__title">EMI Calculator</h2><div class="text-muted small">Estimate your monthly repayment and total payable amount.</div></div><i class="bi bi-calculator text-primary fs-4"></i></div>
+        <div class="lp-card__body"><div class="row g-3 align-items-end">
+            <div class="col-md-4"><label class="form-label" for="emi-amount">Loan amount</label><input id="emi-amount" class="form-control" type="number" min="0" step="1000" value="500000"></div>
+            <div class="col-md-3"><label class="form-label" for="emi-rate">Interest rate (% yearly)</label><input id="emi-rate" class="form-control" type="number" min="0" step="0.01" value="12"></div>
+            <div class="col-md-3"><label class="form-label" for="emi-tenure">Duration (months)</label><input id="emi-tenure" class="form-control" type="number" min="1" step="1" value="60"></div>
+            <div class="col-md-2"><div class="text-muted small">Monthly EMI</div><div id="emi-result" class="fs-4 fw-bold text-primary">—</div></div>
+            <div class="col-12"><div class="d-flex justify-content-between border-top pt-3"><span class="text-muted">Total payable</span><strong id="emi-total">—</strong></div></div>
+        </div></div>
+    </section>
+
+    <section class="lp-card mb-4" aria-labelledby="renewals-title">
+        <div class="lp-card__header"><div><h2 id="renewals-title" class="lp-card__title">Upcoming Insurance Renewals</h2><div class="text-muted small">Policies renewing in the next 10 days.</div></div><a href="{{ route('insurance.renewals') }}" class="btn btn-sm btn-light">View all <i class="bi bi-arrow-right"></i></a></div>
+        <div class="lp-card__body"><div class="table-responsive"><table class="lp-table"><thead><tr><th>Customer</th><th>Policy / Plan</th><th>Insurer</th><th>Renewal date</th><th>Contact</th></tr></thead><tbody>
+        @forelse ($insuranceRenewals as $renewal)<tr><td class="fw-semibold">{{ $renewal->customer?->name ?? '—' }}</td><td>{{ $renewal->policy_number ?? $renewal->application_code }}<div class="text-muted small">{{ $renewal->plan?->name ?? 'Insurance policy' }}</div></td><td>{{ $renewal->insurer?->name ?? '—' }}</td><td><span class="lp-badge bg-warning-subtle text-warning bg-opacity-10">{{ $renewal->renewal_date?->format('d M Y') }}</span></td><td><a href="tel:{{ $renewal->customer?->mobile }}">{{ $renewal->customer?->mobile ?? '—' }}</a><div class="small text-muted">{{ $renewal->customer?->email }}</div></td></tr>@empty<tr><td colspan="5"><x-empty-state icon="bi-shield-check" title="No renewals due soon" message="Policies renewing in the next 10 days will appear here." /></td></tr>@endforelse
+        </tbody></table></div></div>
+    </section>
 
     <div class="row g-3 mb-4">
         <div class="col-lg-5">
@@ -251,6 +187,11 @@
 
 @push('scripts')
 <script type="module">
+    const formatInr = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value || 0);
+    const emiFields = ['emi-amount', 'emi-rate', 'emi-tenure'].map(id => document.getElementById(id));
+    const updateEmi = () => { const [amount, rate, tenure] = emiFields.map(field => Number(field?.value || 0)); const monthly = rate / 12 / 100; const emi = monthly ? amount * monthly * ((1 + monthly) ** tenure) / (((1 + monthly) ** tenure) - 1) : (tenure ? amount / tenure : 0); document.getElementById('emi-result').textContent = formatInr(emi); document.getElementById('emi-total').textContent = formatInr(emi * tenure); };
+    emiFields.forEach(field => field?.addEventListener('input', updateEmi)); updateEmi();
+
     const data = {
         funnel: @json($funnel),
         monthly: @json($monthly),
@@ -276,7 +217,7 @@
                 datasets: [{
                     label: 'Leads',
                     data: data.funnel.map((row) => row.value),
-                    backgroundColor: '#eba243',
+                    backgroundColor: '#1677FF',
                     borderRadius: 8,
                     barThickness: 26,
                 }],
@@ -301,7 +242,7 @@
                     {
                         label: 'Applications',
                         data: data.monthly.counts,
-                        borderColor: '#ed1c35',
+                        borderColor: '#1677FF',
                         backgroundColor: 'rgba(22,119,255,.12)',
                         fill: true,
                         tension: 0.35,

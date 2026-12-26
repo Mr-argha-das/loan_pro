@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Disbursement;
 use App\Models\Document;
 use App\Models\Invoice;
+use App\Models\InsuranceApplication;
 use App\Models\Lead;
 use App\Models\LoanApplication;
 use App\Models\Payment;
@@ -78,7 +79,7 @@ class DashboardService
 
         return [
             ['stage' => 'Lead Created', 'value' => (clone $base)->count()],
-            ['stage' => 'Verified', 'value' => (clone $base)->where('status', 'verified')->count()],
+            ['stage' => 'Verified', 'value' => (clone $base)->whereNotNull('otp_verified_at')->count()],
             ['stage' => 'Lender Selected', 'value' => (clone $base)->whereHas('lenders')->count()],
             ['stage' => 'Application Created', 'value' => LoanApplication::query()->ownedBy($user)->count()],
             ['stage' => 'Approved', 'value' => LoanApplication::query()->ownedBy($user)->whereIn('status', ['approved', 'disbursed'])->count()],
@@ -201,6 +202,7 @@ class DashboardService
 
         return Product::query()
             ->withCount(['categories' => fn ($q) => $q->where('is_active', true)])
+            ->where('slug', Product::REAL_ESTATE)
             ->ordered()
             ->get()
             ->map(fn (Product $product) => [
@@ -227,6 +229,14 @@ class DashboardService
             ->latest('created_at')
             ->limit($limit)
             ->get();
+    }
+
+    public function upcomingInsuranceRenewals(int $days = 10)
+    {
+        return InsuranceApplication::query()->with(['customer', 'insurer', 'plan'])
+            ->whereNotNull('renewal_date')
+            ->whereBetween('renewal_date', [today(), today()->addDays($days)])
+            ->orderBy('renewal_date')->limit(10)->get();
     }
 
     public function recentActivity(User $user, int $limit = 8)
