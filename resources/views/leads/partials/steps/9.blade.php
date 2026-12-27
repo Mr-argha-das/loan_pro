@@ -63,6 +63,11 @@
                                        name="lenders[{{ $index }}][processing_fee]" value="{{ (float) $selected->processing_fee }}" step="100">
                             </div>
                             <div class="col-md-3">
+                                <label class="form-label" for="platform-{{ $selected->id }}">Platform charge</label>
+                                <input type="number" class="form-control" id="platform-{{ $selected->id }}"
+                                       name="lenders[{{ $index }}][platform_charge]" value="{{ (float) $selected->platform_charge }}" step="100">
+                            </div>
+                            <div class="col-md-3">
                                 <label class="form-label" for="penal-{{ $selected->id }}">Penal charge %</label>
                                 <input type="number" class="form-control" id="penal-{{ $selected->id }}"
                                        name="lenders[{{ $index }}][penal_charge]" value="{{ $selected->penal_charge }}" step="0.01">

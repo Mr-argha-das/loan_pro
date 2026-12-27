@@ -30,7 +30,6 @@ class Lead extends Model
         5 => 'Professional Information',
         6 => 'KYC & Documents',
         7 => 'Loan & Insurance',
-        8 => 'Lender Selection',
         9 => 'Selected Lenders',
         10 => 'Lead Summary',
     ];
@@ -42,7 +41,7 @@ class Lead extends Model
         'loan_amount', 'tenure_months', 'preferred_bank', 'monthly_income', 'existing_emi',
         'credit_score', 'is_otp_verified', 'otp_verified_at', 'otp_channel', 'otp_attempts',
         'current_step', 'is_draft', 'is_converted', 'status', 'verification_status',
-        'expected_commission', 'notes', 'last_activity_at', 'converted_at',
+        'expected_commission', 'external_application_id', 'renewal_date', 'notes', 'last_activity_at', 'converted_at',
     ];
 
     protected $casts = [
@@ -56,6 +55,7 @@ class Lead extends Model
         'otp_verified_at' => 'datetime',
         'last_activity_at' => 'datetime',
         'converted_at' => 'datetime',
+        'renewal_date' => 'date',
     ];
 
     /* ------------------------------------------------------------------ relations */

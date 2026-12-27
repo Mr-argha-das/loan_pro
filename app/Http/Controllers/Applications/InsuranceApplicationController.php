@@ -48,6 +48,9 @@ class InsuranceApplicationController extends Controller
         ]);
 
         $product = Product::query()->where('slug', Product::INSURANCE)->firstOrFail();
+        if (empty($data['renewal_date']) && ! empty($data['lead_id'])) {
+            $data['renewal_date'] = Lead::query()->whereKey($data['lead_id'])->value('renewal_date');
+        }
 
         $application = InsuranceApplication::query()->create(array_merge($data, [
             'application_code' => $this->codes->insuranceApplication(),

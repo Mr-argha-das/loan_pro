@@ -150,7 +150,7 @@ class LeadService
                 'loan_amount', 'tenure_months', 'preferred_bank', 'monthly_income', 'existing_emi',
                 'credit_score', 'notes', 'lead_source_id', 'lead_type', 'customer_type',
                 'preferred_contact_method', 'preferred_contact_time', 'priority', 'assigned_to',
-                'expected_commission',
+                'expected_commission', 'external_application_id', 'renewal_date',
             ]));
 
             $lead->current_step = max($lead->current_step, $step);

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Lead;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use App\Models\Product;
 
 /**
  * Validates one wizard step at a time. Rules are resolved from the step number
@@ -37,6 +38,7 @@ class UpdateLeadStepRequest extends FormRequest
                 'preferred_contact_time' => ['nullable', 'string', 'max:60'],
                 'lead_type' => ['nullable', Rule::in(['fresh', 'existing', 'priority'])],
                 'customer_type' => ['nullable', Rule::in(['new', 'existing'])],
+                'external_application_id' => ['nullable', 'string', 'max:80'],
             ],
             3 => [
                 'otp' => ['nullable', 'digits:6'],
@@ -79,6 +81,13 @@ class UpdateLeadStepRequest extends FormRequest
                 'credit_score' => ['nullable', 'integer', 'between:300,900'],
                 'product_category_id' => ['required', 'exists:product_categories,id'],
                 'product_subcategory_id' => ['required', 'exists:product_subcategories,id'],
+                'renewal_date' => [Rule::requiredIf(fn () => Product::query()->whereKey($this->input('product_id'))->where('slug', Product::INSURANCE)->exists()), 'nullable', 'date'],
+                'lenders' => ['nullable', 'array'],
+                'lenders.*.lender_id' => ['required_with:lenders', 'exists:lenders,id'],
+                'lenders.*.lender_product_id' => ['nullable', 'exists:lender_products,id'],
+                'lenders.*.roi' => ['nullable', 'numeric', 'between:0,60'],
+                'lenders.*.processing_fee' => ['nullable', 'numeric', 'min:0'],
+                'lenders.*.platform_charge' => ['nullable', 'numeric', 'min:0'],
             ],
             8, 9 => [
                 'lenders' => ['nullable', 'array'],
@@ -88,7 +97,9 @@ class UpdateLeadStepRequest extends FormRequest
                 'lenders.*.roi' => ['nullable', 'numeric', 'between:0,60'],
                 'lenders.*.tenure_months' => ['nullable', 'integer', 'between:1,480'],
                 'lenders.*.processing_fee' => ['nullable', 'numeric', 'min:0'],
+                'lenders.*.platform_charge' => ['nullable', 'numeric', 'min:0'],
                 'lenders.*.penal_charge' => ['nullable', 'numeric', 'min:0'],
+                'lenders.*.other_charges' => ['nullable', 'numeric', 'min:0'],
                 'lenders.*.required_documents' => ['nullable', 'array'],
             ],
             10 => [

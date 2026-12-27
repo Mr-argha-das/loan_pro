@@ -145,6 +145,11 @@ class LeadController extends Controller
         if ($step === 3) {
             return redirect()->route('leads.wizard', ['lead' => $lead, 'step' => 4]);
         }
+        // Lender selection is captured with the requirement step; step 8 is retained
+        // as a compatibility URL for existing bookmarks, but is no longer a tab.
+        if ($step === 8) {
+            return redirect()->route('leads.wizard', ['lead' => $lead, 'step' => 9]);
+        }
 
         return view('leads.create', array_merge($this->wizardPayload($lead, $step), [
             'lead' => $lead->load(['customer.addresses', 'customer.professionalDetails', 'documents.documentType', 'lenders.lender', 'lenders.lenderProduct']),
@@ -161,11 +166,12 @@ class LeadController extends Controller
             1 => $this->updateCustomerStep($lead, $request),
             3 => $lead,
             6 => $this->handleDocuments($request, $lead),
+            7 => $this->handleLenderSelection($request, $this->leads->updateStep($lead, 7, $request->validated())),
             8, 9 => $this->handleLenderSelection($request, $lead),
             default => $this->leads->updateStep($lead, $step, $request->validated()),
         };
 
-        $nextStep = $step === 2 ? 4 : min(10, $step + 1);
+        $nextStep = $step === 2 ? 4 : ($step === 7 ? 9 : min(10, $step + 1));
         $asDraft = $request->boolean('is_draft');
 
         if (! $asDraft) {
@@ -258,7 +264,9 @@ class LeadController extends Controller
                     'apr' => $value('apr', $product?->apr),
                     'emi' => $value('emi', $product?->calculateEmi($amount, $tenure) ?: null),
                     'processing_fee' => $value('processing_fee', $product?->processingFeeAmount($amount)),
+                    'platform_charge' => $value('platform_charge', 0),
                     'penal_charge' => $value('penal_charge', $product?->penal_charge),
+                    'other_charges' => $value('other_charges', 0),
                     'required_documents' => $row['required_documents'] ?? $product?->required_documents,
                     'is_selected' => true,
                     'status' => 'selected',

@@ -233,10 +233,26 @@ class DashboardService
 
     public function upcomingInsuranceRenewals(int $days = 10)
     {
-        return InsuranceApplication::query()->with(['customer', 'insurer', 'plan'])
+        $from = today();
+        $until = today()->addDays($days);
+
+        $applications = InsuranceApplication::query()->with(['customer', 'insurer', 'plan'])
             ->whereNotNull('renewal_date')
-            ->whereBetween('renewal_date', [today(), today()->addDays($days)])
-            ->orderBy('renewal_date')->limit(10)->get();
+            ->whereBetween('renewal_date', [$from, $until])
+            ->get();
+
+        // Leads can have a renewal date before an insurance application exists.
+        // Include those records so the dashboard is driven by the Lead workflow too.
+        $leads = Lead::query()->with(['customer', 'product'])
+            ->whereNotNull('renewal_date')
+            ->whereBetween('renewal_date', [$from, $until])
+            ->whereHas('product', fn ($query) => $query->where('slug', Product::INSURANCE))
+            ->get();
+
+        return $applications->concat($leads)
+            ->sortBy('renewal_date')
+            ->take(10)
+            ->values();
     }
 
     public function recentActivity(User $user, int $limit = 8)

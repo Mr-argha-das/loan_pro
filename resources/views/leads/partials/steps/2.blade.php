@@ -13,6 +13,9 @@
         </div>
 
         <div class="col-md-4">
+            <x-input name="external_application_id" label="Application ID (optional)" :value="$lead?->external_application_id" placeholder="Optional reference" />
+        </div>
+        <div class="col-md-4">
             <x-select name="product_id" label="Product" required :options="$products" :value="$lead?->product_id"
                       placeholder="Select product" help="Loans, Insurance, Cards or Real Estate — all database driven." />
         </div>

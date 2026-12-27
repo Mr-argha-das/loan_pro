@@ -102,6 +102,7 @@
     categorySelect?.addEventListener('change', filterSubcategories);
     filterSubcategories();
 
+
     /* Pincode lookup: fills city and state as soon as a valid Indian pincode is entered. */
     const pincode = document.querySelector('[name="pincode"]');
     const city = document.querySelector('[name="city"]');

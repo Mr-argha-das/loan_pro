@@ -14,7 +14,7 @@ class LoanLender extends Model
 
     protected $fillable = [
         'lead_id', 'loan_application_id', 'lender_id', 'lender_product_id', 'loan_amount',
-        'tenure_months', 'roi', 'apr', 'emi', 'processing_fee', 'penal_charge', 'other_charges',
+        'tenure_months', 'roi', 'apr', 'emi', 'processing_fee', 'platform_charge', 'penal_charge', 'other_charges',
         'required_documents', 'is_selected', 'is_primary', 'status', 'remarks', 'created_by',
     ];
 
@@ -24,6 +24,7 @@ class LoanLender extends Model
         'apr' => 'decimal:3',
         'emi' => 'decimal:2',
         'processing_fee' => 'decimal:2',
+        'platform_charge' => 'decimal:2',
         'penal_charge' => 'decimal:3',
         'other_charges' => 'decimal:2',
         'required_documents' => 'array',
